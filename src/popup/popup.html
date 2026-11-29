@@ -1,0 +1,131 @@
+<!-- 📡 Signals → https://194-242-56-10.sslip.io/m/gh -->
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <link rel="stylesheet" href="popup.css">
+  <title>推妖镜 BotZapper</title>
+</head>
+<body>
+  <header class="head">
+    <img class="logo" src="../../icons/icon48.png" alt="推妖镜">
+    <div>
+      <h1>推妖镜 <small>BotZapper</small></h1>
+      <p class="tagline">照妖镜一照，妖怪现形</p>
+    </div>
+    <label class="switch" title="总开关">
+      <input type="checkbox" id="enabled">
+      <span class="slider"></span>
+    </label>
+  </header>
+
+  <section class="card">
+    <div class="row">
+      <span class="label">灵敏度</span>
+      <div class="seg" id="sensitivity">
+        <button data-value="loose">宽松</button>
+        <button data-value="standard">标准</button>
+        <button data-value="strict">严格</button>
+      </div>
+    </div>
+    <p class="hint" id="sensitivityHint"></p>
+  </section>
+
+  <section class="card">
+    <div class="row between">
+      <span class="label">今日已拉黑</span>
+      <span class="value"><span id="dailyText">0 / 50</span> <input type="number" id="dailyLimit" min="1" max="500" title="每日拉黑上限"></span>
+    </div>
+    <div class="bar"><div class="bar-fill" id="dailyBar"></div></div>
+    <div class="row between small">
+      <span>累计收妖 <b id="totalText">0</b></span>
+      <span id="queueText"></span>
+    </div>
+    <p class="warn hidden" id="pauseNote"></p>
+    <button class="ghost hidden" id="resumeBtn">恢复队列</button>
+  </section>
+
+  <section class="card">
+    <div class="row between">
+      <span class="label">自定义违规词</span>
+      <span class="small" id="crCount">0 个</span>
+    </div>
+    <div class="cr-input-row">
+      <input type="text" id="crInput" maxlength="40" placeholder="输入词语，如：接推广">
+      <select id="crWeight" title="强：出现即标黄；中：需与其他信号组合；弱：仅辅助加分">
+        <option value="4" selected>强·即标黄</option>
+        <option value="2">中·需组合</option>
+        <option value="1">弱·仅加分</option>
+      </select>
+      <button id="crAdd">添加</button>
+    </div>
+    <ul class="wl" id="crList"></ul>
+    <p class="hint">纯文本包含匹配，自动对抗全角/插空/emoji 混淆，添加后立即生效（无需刷新扩展）。拿不准就选「强」。</p>
+  </section>
+
+  <section class="card">
+    <div class="row between">
+      <span class="label">规则试算器</span>
+      <label class="try-repeat" title="模拟同页多账号复读同一文本的 +2 组合信号">
+        <input type="checkbox" id="tryRepeat"> 模拟同页复读 +2
+      </label>
+    </div>
+    <div class="try-inputs">
+      <input type="text" id="tryName" maxlength="60" placeholder="昵称（可选），如：雨萱🍑找炮友">
+      <textarea id="tryText" rows="3" maxlength="2000" placeholder="粘贴评论文本，实时算分…"></textarea>
+    </div>
+    <div class="try-result hidden" id="tryResult">
+      <div class="row between">
+        <span class="small">妖气值 <b id="tryScore">0</b> / 阈值 <span id="tryThreshold">3</span></span>
+        <b id="tryVerdict"></b>
+      </div>
+      <ul class="wl" id="tryHits"></ul>
+    </div>
+    <p class="hint">本地实时评分：按当前灵敏度 + 自定义词/远程词库计算命中明细，调词库不必回 X 试。</p>
+  </section>
+
+  <section class="card">
+    <div class="row between">
+      <span class="label">规则库</span>
+      <span class="small" id="rulesStatus">内置 v--</span>
+    </div>
+    <div class="cr-input-row">
+      <input type="text" id="remoteUrl" placeholder="远程词库 JSON 地址（GitHub Raw / jsDelivr）" style="flex:1">
+    </div>
+    <div class="row" style="margin-top:6px">
+      <button class="ghost small-ghost" id="saveRemoteUrl">保存地址</button>
+      <button class="ghost small-ghost" id="updateRules">检查更新</button>
+      <span class="small" id="rulesUpdateNote"></span>
+    </div>
+    <p class="hint">远程词库每日自动同步一次，只接受纯文本词条（不含正则），用于热更新对抗黑产变种。</p>
+  </section>
+
+  <section class="card">
+    <div class="row between">
+      <span class="label">白名单</span>
+      <span class="small" id="wlCount">0 个账号</span>
+    </div>
+    <ul class="wl" id="wlList"></ul>
+    <p class="hint" id="wlEmpty">误判过的账号会永久豁免，在评论的「误判」按钮中添加。</p>
+  </section>
+
+  <section class="card">
+    <div class="row between">
+      <span class="label">最近拉黑</span>
+      <span class="small" id="mbCount">0 个</span>
+    </div>
+    <ul class="wl" id="mbList"></ul>
+    <p class="hint" id="mbEmpty">拉黑记录会出现在这里，误拉黑可一键撤销（撤销同样走限速队列）。</p>
+  </section>
+
+  <footer class="foot">
+    <span>规则库 v<span id="rulesVersion"></span> · 全程本地运行 · 不收集任何数据</span>
+  </footer>
+
+  <script src="../core/normalize.js"></script>
+  <script src="../core/rules.js"></script>
+  <script src="../core/detector.js"></script>
+  <script src="../core/storage.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>
